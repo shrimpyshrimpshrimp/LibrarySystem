@@ -1,16 +1,18 @@
 package model;
 
+import java.time.LocalDate;
+
 public class Book {
     private String title;
     private String author;
     private String publisher;
-    private String publication_date;
+    private LocalDate publication_date;
     private String ISBN;
     private String category;
     private int quantity;
     private int available_quantity;
 
-    public Book(String title, String author, String publisher, String publication_date, String ISBN, String category, int quantity, int available_quantity) {
+    public Book(String title, String author, String publisher, LocalDate publication_date, String ISBN, String category, int quantity, int available_quantity) {
         this.title = title;
         this.author = author;
         this.publisher = publisher;
@@ -33,7 +35,7 @@ public class Book {
         return publisher;
     }
 
-    public String getPublicationDate() {
+    public LocalDate getPublicationDate() {
         return publication_date;
     }
     
@@ -65,7 +67,7 @@ public class Book {
         this.publisher = publisher;
     }
     
-    public void setPublicationDate(String publication_date) {
+    public void setPublicationDate(LocalDate publication_date) {
         this.publication_date = publication_date;
     }
     
