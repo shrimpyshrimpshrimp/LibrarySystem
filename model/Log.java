@@ -53,4 +53,19 @@ public class Log {
     public void setDateReturn(LocalDate date_return) {
         this.date_return = date_return;
     }
+
+    public void markReturned() {
+        this.date_return = LocalDate.now();
+    }
+
+    public boolean isReturned() {
+        return date_return != null;
+    }
+
+    public boolean isOverdue() {
+        if (isReturned()) {
+            return false;
+        }
+        return LocalDate.now().isAfter(date_borrow.plusDays(14));
+    }
 }
