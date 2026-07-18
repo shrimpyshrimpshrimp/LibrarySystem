@@ -1,5 +1,6 @@
-import java.time.LocalDate;
 import java.util.*;
+import java.time.LocalDate;
+import java.io.*;
 
 import model.Book;
 import model.Member;
@@ -34,6 +35,66 @@ public class Library {
         }
         index.get(key).add(log);
     }
+
+    private void loadBooksfromFile(String filename) {
+        try(BufferedReader br = new BufferedReader(new FileReader(filename))) {
+            String line;
+            while((line = br.readLine()) != null) {
+                String[] elements = line.split(",");
+                Book book = new Book(elements[0], elements[1], elements[2], LocalDate.parse(elements[3]), elements[4], elements[5], Integer.parseInt(elements[6]), Integer.parseInt(elements[7]));
+                addBook(book);
+            }
+        } catch(IOException e) {
+            System.out.println("Failed to load books: " + e.getMessage());
+        }
+    }
+
+    private void loadMembersfromFile(String filename) {
+        try(BufferedReader br = new BufferedReader(new FileReader(filename))) {
+            String line;
+            while((line = br.readLine()) != null) {
+                String[] elements = line.split(",");
+                Member member = new Member(elements[0], elements[1], elements[2], elements[3]);
+                addMember(member);
+            }
+        } catch(IOException e) {
+            System.out.println("Failed to load members: " + e.getMessage());
+        }
+    }
+
+    private void loadLogsfromFile(String filename) {
+        try(BufferedReader br = new BufferedReader(new FileReader(filename))) {
+            String line;
+            while((line = br.readLine()) != null) {
+                String[] elements = line.split(",", -1);
+
+                if (!membersByID.containsKey(elements[0])) {
+                    System.out.println("Warning: unknown ID in logs.csv: " + elements[0]);
+                    continue;
+                }
+                if (!booksByISBN.containsKey(elements[1])) {
+                    System.out.println("Warning: unknown ISBN in logs.csv: " + elements[1]);
+                    continue;
+                }
+
+                LocalDate date_return = elements[3].isEmpty() ? null : LocalDate.parse(elements[3]);
+                Log log = new Log(elements[0], elements[1], LocalDate.parse(elements[2]), date_return);
+
+                logs.add(log);
+                addLogToIndex(logsByID, elements[0], log);
+                addLogToIndex(logsByISBN, elements[1], log);
+            }
+        } catch(IOException e) {
+            System.out.println("Failed to load logs: " + e.getMessage());
+        }
+    }
+
+    public void loadAll() {
+        loadBooksfromFile("data/book.csv");
+        loadMembersfromFile("data/member.csv");
+        loadLogsfromFile("data/log.csv");
+    }
+    
 
     public void borrowBook(String isbn, String id) {
         Book book = booksByISBN.get(isbn);
@@ -86,6 +147,19 @@ public class Library {
         book.increaseAvailable();
 
         
+    }
+
+    public Member tryUserLogin(String name, String id) {
+        Member member = membersByID.get(id);
+        if (member == null) {
+            throw new IllegalArgumentException("This member is not registered in the library.");
+        }
+
+        if (!member.getName().equals(name)) {
+            throw new IllegalArgumentException("Name and ID do not match.");
+        }
+
+        return member;
     }
 
 }
