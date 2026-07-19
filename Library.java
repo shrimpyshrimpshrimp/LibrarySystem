@@ -94,17 +94,27 @@ public class Library {
         loadMembersfromFile("data/member.csv");
         loadLogsfromFile("data/log.csv");
     }
-    
+
+    public List<Book> searchBooks(String keyword) {
+        if (keyword.length() == 13 && keyword.matches("[0-9]+")) {
+            Book book = booksByISBN.get(keyword);
+            if (book == null) {
+                return new ArrayList<>();
+            }
+            return List.of(book);
+        }
+
+        List<Book> result = new ArrayList<>();
+        for (Book book : booksByISBN.values()) {
+            if (book.getTitle().contains(keyword)) {
+                result.add(book);
+            }
+        }
+        return result;
+    }
 
     public void borrowBook(String isbn, String id) {
         Book book = booksByISBN.get(isbn);
-        if (book == null) {
-            throw new IllegalArgumentException("This book is not registered in the library.");
-        }
-        Member member = membersByID.get(id);
-        if (member == null) {
-            throw new IllegalArgumentException("This member is not registered in the library.");
-        }
         if (!book.isAvailable()) {
             throw new IllegalStateException("This book is currently unavailable.");
         }
@@ -119,14 +129,6 @@ public class Library {
 
     public void returnBook(String isbn, String id) {
         Book book = booksByISBN.get(isbn);
-        if (book == null) {
-            throw new IllegalArgumentException("This book is not registered in the library.");
-        }
-        Member member = membersByID.get(id);
-        if (member == null) {
-            throw new IllegalArgumentException("This member is not registered in the library.");
-        }
-
         List<Log> candidateLogs = logsByISBN.get(isbn);
         Log targetLog = null;
 
