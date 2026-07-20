@@ -3,6 +3,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.*; 
 import java.util.List;
+import java.time.LocalDate;
 
 import model.Book;
 import model.Member;
@@ -39,10 +40,14 @@ public class GUI {
         JPanel adminHomePanel = createAdminHomePanel();
         JPanel adminBookPanel = createAdminBookPanel();
         JPanel adminBookResultPanel = createAdminBookResultPanel();
+        JPanel adminBookDetailsPanel = createAdminBookDetailsPanel();
         JPanel adminBookLogPanel = createAdminBookLogPanel();
+        JPanel adminAddBookPanel = createAdminAddBookPanel();
         JPanel adminMemberPanel = createAdminMemberPanel();
         JPanel adminMemberResultPanel = createAdminMemberResultPanel();
+        JPanel adminMemberDetailsPanel = createAdminMemberDetailsPanel();
         JPanel adminMemberLogPanel = createAdminMemberLogPanel();
+        JPanel adminAddMemberPanel = createAdminAddMemberPanel();
         
 
         mainPanel.add(loginHomePanel, "Login Home");
@@ -58,10 +63,14 @@ public class GUI {
         mainPanel.add(adminHomePanel, "Admin Home");
         mainPanel.add(adminBookPanel, "Admin Book");
         mainPanel.add(adminBookResultPanel, "Admin Book Result");
+        mainPanel.add(adminBookDetailsPanel, "Admin Book Details");
         mainPanel.add(adminBookLogPanel,"Admin Book Log");
+        mainPanel.add(adminAddBookPanel, "Admin Add Book");
         mainPanel.add(adminMemberPanel, "Admin Member");
         mainPanel.add(adminMemberResultPanel, "Admin Member Result");
+        mainPanel.add(adminMemberDetailsPanel, "Admin Member Details");
         mainPanel.add(adminMemberLogPanel,"Admin Member Log");
+        mainPanel.add(adminAddMemberPanel, "Admin Add Member");
 
         cardLayout.show(mainPanel, "Login Home");
 
@@ -327,7 +336,7 @@ public class GUI {
     private void updateBorrowResultPanel(List<Book> searchResults) {
         borrowResultListPanel.removeAll();
 
-        if (searchResults == null) {
+        if (searchResults.isEmpty()) {
             borrowResultListPanel.add(new JLabel("No books found."));
         } else {
             for (Book book : searchResults) {
@@ -821,16 +830,22 @@ public class GUI {
         panel.setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
 
         JButton goAdminBookButton = new JButton("Books");
+        JButton goAdminAddBookButton = new JButton("Add Book");
         JButton goAdminMemberButton = new JButton("Members");
+        JButton goAdminAddMemberButton = new JButton("Add Member");
         JButton logOutButton = new JButton("Log Out");
 
         Dimension buttonSize = new Dimension(200, 60);
         goAdminBookButton.setMaximumSize(buttonSize);
+        goAdminAddBookButton.setMaximumSize(buttonSize);
         goAdminMemberButton.setMaximumSize(buttonSize);
+        goAdminAddMemberButton.setMaximumSize(buttonSize);
         logOutButton.setMaximumSize(buttonSize);
 
         goAdminBookButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        goAdminAddBookButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         goAdminMemberButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        goAdminAddMemberButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         logOutButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         
         goAdminBookButton.addActionListener(new ActionListener() {
@@ -839,9 +854,21 @@ public class GUI {
             }
         });
 
+        goAdminAddBookButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cardLayout.show(mainPanel, "Admin Add Book");
+            }
+        });
+
         goAdminMemberButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 cardLayout.show(mainPanel, "Admin Member");
+            }
+        });
+
+        goAdminAddMemberButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cardLayout.show(mainPanel, "Admin Add Member");
             }
         });
 
@@ -853,7 +880,11 @@ public class GUI {
 
         panel.add(goAdminBookButton);
         panel.add(Box.createVerticalStrut(20));
+         panel.add(goAdminAddBookButton);
+        panel.add(Box.createVerticalStrut(20));
         panel.add(goAdminMemberButton);
+        panel.add(Box.createVerticalStrut(20));
+         panel.add(goAdminAddMemberButton);
         panel.add(Box.createVerticalStrut(20));
         panel.add(logOutButton);
         
@@ -948,7 +979,7 @@ public class GUI {
     private void updateAdminBookResultPanel(List<Book> searchResults) {
         adminBookResultListPanel.removeAll();
 
-        if (searchResults == null) {
+        if (searchResults.isEmpty()) {
             adminBookResultListPanel.add(new JLabel("No books found."));
         } else {
             for (Book book : searchResults) {
@@ -956,9 +987,8 @@ public class GUI {
                 bookButton.setAlignmentX(Component.LEFT_ALIGNMENT);
                 bookButton.addActionListener(new ActionListener() {
                     public void actionPerformed(ActionEvent e) {
-                        List<Log> logs = library.searchLogsFromISBN(book.getISBN());
-                        updateAdminBookLogPanel(logs);
-                        cardLayout.show(mainPanel, "Admin Book Log");
+                        updateAdminBookDetailsPanel(book);
+                        cardLayout.show(mainPanel, "Admin Book Details");
                     }
                 });
                 adminBookResultListPanel.add(bookButton);
@@ -967,6 +997,73 @@ public class GUI {
 
         adminBookResultListPanel.revalidate();
         adminBookResultListPanel.repaint();
+    }
+
+    private JPanel IndividualBookDetailsPanel;
+
+    private JPanel createAdminBookDetailsPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        IndividualBookDetailsPanel = new JPanel();
+        IndividualBookDetailsPanel.setLayout(new BoxLayout(IndividualBookDetailsPanel, BoxLayout.Y_AXIS));
+
+        JScrollPane scrollPane = new JScrollPane(IndividualBookDetailsPanel);
+        scrollPane.setPreferredSize(new Dimension(400,250));
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton backButton = new JButton("Back");
+        backButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cardLayout.show(mainPanel, "Admin Book Result");
+            }
+        });
+        bottomPanel.add(backButton);
+
+        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(bottomPanel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    private void updateAdminBookDetailsPanel(Book book) {
+        IndividualBookDetailsPanel.removeAll();
+        IndividualBookDetailsPanel.setLayout(new BoxLayout(IndividualBookDetailsPanel, BoxLayout.Y_AXIS));
+        IndividualBookDetailsPanel.setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+
+        JLabel titleLabel = new JLabel("Title: " + book.getTitle());
+        JLabel authorLabel = new JLabel("Author: " + book.getAuthor());
+        JLabel publisherLabel = new JLabel("Publisher: " + book.getPublisher());
+        JLabel publicationDateLabel = new JLabel("Publication Date: " + book.getPublicationDate());
+        JLabel isbnLabel = new JLabel("ISBN: " + book.getISBN());
+        JLabel categoryLabel = new JLabel("Category: " + book.getCategory());
+        JLabel availabilityLabel = new JLabel(book.getAvailableQuantity() + "/" + book.getQuantity() + " available");
+
+        JButton logButton = new JButton("Log");
+        for (ActionListener al : logButton.getActionListeners()) {
+            logButton.removeActionListener(al);
+        }
+        
+        logButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                List<Log> logs = library.searchLogsFromISBN(book.getISBN());
+                updateAdminBookLogPanel(logs);
+                cardLayout.show(mainPanel, "Admin Book Log");
+            }
+        });
+
+        IndividualBookDetailsPanel.add(titleLabel);
+        IndividualBookDetailsPanel.add(authorLabel);
+        IndividualBookDetailsPanel.add(publisherLabel);
+        IndividualBookDetailsPanel.add(publicationDateLabel);
+        IndividualBookDetailsPanel.add(isbnLabel);
+        IndividualBookDetailsPanel.add(categoryLabel);
+        IndividualBookDetailsPanel.add(availabilityLabel);
+        IndividualBookDetailsPanel.add(logButton);
+
+        IndividualBookDetailsPanel.revalidate();
+        IndividualBookDetailsPanel.repaint();
     }
 
     private JPanel IndividualBookLogPanel;
@@ -986,7 +1083,7 @@ public class GUI {
         JButton backButton = new JButton("Back");
         backButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                cardLayout.show(mainPanel, "Admin Book Result");
+                cardLayout.show(mainPanel, "Admin Book Details");
             }
         });
         bottomPanel.add(backButton);
@@ -1019,6 +1116,236 @@ public class GUI {
 
         IndividualBookLogPanel.revalidate();
         IndividualBookLogPanel.repaint();
+    }
+
+    private JPanel createAdminAddBookPanel() {
+        JPanel outerPanel = new JPanel();
+        outerPanel.setLayout(new BorderLayout());
+
+        JPanel contentPanel = new JPanel();
+        contentPanel.setLayout(new BorderLayout());
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+
+        JLabel titleLabel = new JLabel("Title:");
+        JTextField titleField = new JTextField(20);
+        titleField.setPreferredSize(new Dimension(250, 30));
+        JLabel titleErrorLabel = new JLabel();
+        titleErrorLabel.setForeground(Color.RED);
+
+        JLabel authorLabel = new JLabel("Author:");
+        JTextField authorField = new JTextField(20);
+        authorField.setPreferredSize(new Dimension(250, 30));
+        JLabel authorErrorLabel = new JLabel();
+        authorErrorLabel.setForeground(Color.RED);
+
+        JLabel publisherLabel = new JLabel("Publisher:");
+        JTextField publisherField = new JTextField(20);
+        publisherField.setPreferredSize(new Dimension(250, 30));
+        JLabel publisherErrorLabel = new JLabel();
+        publisherErrorLabel.setForeground(Color.RED);
+
+        JLabel pubDateLabel = new JLabel("Publication Date (ex. 2023-10-01):");
+        JTextField pubDateField = new JTextField(20);
+        pubDateField.setPreferredSize(new Dimension(250, 30));
+        JLabel pubDateErrorLabel = new JLabel();
+        pubDateErrorLabel.setForeground(Color.RED);
+
+        JLabel isbnLabel = new JLabel("ISBN (13 digits):");
+        JTextField isbnField = new JTextField(20);
+        isbnField.setPreferredSize(new Dimension(250, 30));
+        JLabel isbnErrorLabel = new JLabel();
+        isbnErrorLabel.setForeground(Color.RED);
+
+        JLabel categoryLabel = new JLabel("Category:");
+        JTextField categoryField = new JTextField(20);
+        categoryField.setPreferredSize(new Dimension(250, 30));
+        JLabel categoryErrorLabel = new JLabel();
+        categoryErrorLabel.setForeground(Color.RED);
+
+        JLabel quantityLabel = new JLabel("Quantity:");
+        JTextField quantityField = new JTextField(20);
+        quantityField.setPreferredSize(new Dimension(250, 30));
+        JLabel quantityErrorLabel = new JLabel();
+        quantityErrorLabel.setForeground(Color.RED);
+
+        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titleField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titleErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        authorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        authorField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        authorErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        publisherLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        publisherField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        publisherErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        pubDateLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        pubDateField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        pubDateErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        isbnLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        isbnField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        isbnErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        categoryLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        categoryField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        categoryErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        quantityLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        quantityField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        quantityErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        panel.add(titleLabel);
+        panel.add(titleField);
+        panel.add(titleErrorLabel);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(authorLabel);
+        panel.add(authorField);
+        panel.add(authorErrorLabel);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(publisherLabel);
+        panel.add(publisherField);
+        panel.add(publisherErrorLabel);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(pubDateLabel);
+        panel.add(pubDateField);
+        panel.add(pubDateErrorLabel);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(isbnLabel);
+        panel.add(isbnField);
+        panel.add(isbnErrorLabel);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(categoryLabel);
+        panel.add(categoryField);
+        panel.add(categoryErrorLabel);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(quantityLabel);
+        panel.add(quantityField);
+        panel.add(quantityErrorLabel);
+        panel.add(Box.createVerticalStrut(10));
+
+        JButton addBookButton = new JButton("Add");
+        addBookButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                titleErrorLabel.setText("");
+                authorErrorLabel.setText("");
+                publisherErrorLabel.setText("");
+                pubDateErrorLabel.setText("");
+                isbnErrorLabel.setText("");
+                categoryErrorLabel.setText("");
+                quantityErrorLabel.setText("");
+
+                boolean hasError = false;
+
+                String title = titleField.getText();
+                if (title.isEmpty()) {
+                    titleErrorLabel.setText("Required field.");
+                    hasError = true;
+                }
+
+                String author = authorField.getText();
+                if (author.isEmpty()) {
+                    authorErrorLabel.setText("Required field.");
+                    hasError = true;
+                }
+
+                String publisher = publisherField.getText();
+                if (publisher.isEmpty()) {
+                    publisherErrorLabel.setText("Required field.");
+                    hasError = true;
+                }
+
+                String pubDate = pubDateField.getText();
+                if (pubDate.isEmpty()) {
+                    pubDateErrorLabel.setText("Required field.");
+                    hasError = true;
+                }
+
+                String isbn = isbnField.getText();
+                if (isbn.isEmpty()) {
+                    isbnErrorLabel.setText("Required field.");
+                    hasError = true;
+                } else if (!isbn.matches("\\d{13}")) {
+                    isbnErrorLabel.setText("Incorrect format(ex.0123456789123)");
+                    hasError = true;
+                } else if (library.getBookFromISBN(isbn) != null) {
+                    isbnErrorLabel.setText("This ISBN is already registered.");
+                    hasError = true;
+                }
+
+                String category = categoryField.getText();
+                if (category.isEmpty()) {
+                    categoryErrorLabel.setText("Required field.");
+                    hasError = true;
+                }
+
+                String quantityStr = quantityField.getText();
+                int quantity = 0;
+                try {
+                    quantity = Integer.parseInt(quantityStr);
+                    if (quantity <= 0) {
+                        quantityErrorLabel.setText("Must be a positive integer.");
+                        hasError = true;
+                    }
+                } catch (NumberFormatException ex) {
+                    quantityErrorLabel.setText("Must be an integer.");
+                    hasError = true;
+                }
+
+                if (hasError) return;
+
+                Book newBook = new Book(title, author, publisher, LocalDate.parse(pubDate), isbn, category, quantity, quantity);
+                library.addBook(newBook);
+
+                titleField.setText("");
+                authorField.setText("");
+                publisherField.setText("");
+                pubDateField.setText("");
+                isbnField.setText("");
+                categoryField.setText("");
+                quantityField.setText("");
+                
+                cardLayout.show(mainPanel, "Admin Home");
+            }
+        });
+
+        JButton backButton = new JButton("Back");
+        backButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                titleField.setText("");
+                titleErrorLabel.setText("");
+                authorField.setText("");
+                authorErrorLabel.setText("");
+                publisherField.setText("");
+                publisherErrorLabel.setText("");
+                pubDateField.setText("");
+                pubDateErrorLabel.setText("");
+                isbnField.setText("");
+                isbnErrorLabel.setText("");
+                categoryField.setText("");
+                categoryErrorLabel.setText("");
+                quantityField.setText("");
+                quantityErrorLabel.setText("");
+                
+                cardLayout.show(mainPanel, "Admin Home");
+            }
+        });
+
+        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
+        buttonRow.add(backButton);
+        buttonRow.add(addBookButton);
+
+        JPanel centerWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        centerWrapper.add(panel);
+
+        contentPanel.add(centerWrapper, BorderLayout.CENTER);
+        contentPanel.add(buttonRow, BorderLayout.SOUTH);
+
+        JScrollPane scrollPane = new JScrollPane(contentPanel);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+
+        outerPanel.add(scrollPane, BorderLayout.CENTER);
+
+        return outerPanel;
     }
 
     private JPanel createAdminMemberPanel() {
@@ -1109,7 +1436,7 @@ public class GUI {
     private void updateAdminMemberResultPanel(List<Member> searchResults) {
         adminMemberResultListPanel.removeAll();
 
-        if (searchResults == null) {
+        if (searchResults.isEmpty()) {
             adminMemberResultListPanel.add(new JLabel("No books found."));
         } else {
             for (Member member : searchResults) {
@@ -1117,9 +1444,8 @@ public class GUI {
                 memberButton.setAlignmentX(Component.LEFT_ALIGNMENT);
                 memberButton.addActionListener(new ActionListener() {
                     public void actionPerformed(ActionEvent e) {
-                        List<Log> logs = library.searchLogsFromID(member.getID());
-                        updateAdminMemberLogPanel(logs);
-                        cardLayout.show(mainPanel, "Admin Member Log");
+                        updateAdminMemberDetailsPanel(member);
+                        cardLayout.show(mainPanel, "Admin Member Details");
                     }
                 });
                 adminMemberResultListPanel.add(memberButton);
@@ -1128,6 +1454,81 @@ public class GUI {
 
         adminMemberResultListPanel.revalidate();
         adminMemberResultListPanel.repaint();
+    }
+
+        private JPanel IndividualMemberDetailsPanel;
+
+    private JPanel createAdminMemberDetailsPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        IndividualMemberDetailsPanel = new JPanel();
+        IndividualMemberDetailsPanel.setLayout(new BoxLayout(IndividualMemberDetailsPanel, BoxLayout.Y_AXIS));
+
+        JScrollPane scrollPane = new JScrollPane(IndividualMemberDetailsPanel);
+        scrollPane.setPreferredSize(new Dimension(400,250));
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton backButton = new JButton("Back");
+        backButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cardLayout.show(mainPanel, "Admin Member Result");
+            }
+        });
+        bottomPanel.add(backButton);
+
+        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(bottomPanel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    private void updateAdminMemberDetailsPanel(Member member) {
+        IndividualMemberDetailsPanel.removeAll();
+        IndividualMemberDetailsPanel.setLayout(new BoxLayout(IndividualMemberDetailsPanel, BoxLayout.Y_AXIS));
+        IndividualMemberDetailsPanel.setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+
+        JLabel nameLabel = new JLabel("Name: " + member.getName());
+        JLabel idLabel = new JLabel("ID: " + member.getID());
+        JLabel phoneNumberLabel = new JLabel();
+        String phoneNumber = member.getPhoneNumber();
+        if (phoneNumber == null) {
+            phoneNumberLabel.setText("Phone Number: -");
+        }
+        else {
+            phoneNumberLabel.setText("Phone Number: " + phoneNumber);
+        }
+        JLabel emailLabel = new JLabel();
+        String email = member.getEmail();
+        if (email == null) {
+            emailLabel.setText("Email: -");
+        }
+        else {
+            emailLabel.setText("Email: " + email);
+        }
+
+        JButton logButton = new JButton("Log");
+        for (ActionListener al : logButton.getActionListeners()) {
+            logButton.removeActionListener(al);
+        }
+        
+        logButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                List<Log> logs = library.searchLogsFromID(member.getID());
+                updateAdminMemberLogPanel(logs);
+                cardLayout.show(mainPanel, "Admin Member Log");
+            }
+        });
+
+        IndividualMemberDetailsPanel.add(nameLabel);
+        IndividualMemberDetailsPanel.add(idLabel);
+        IndividualMemberDetailsPanel.add(phoneNumberLabel);
+        IndividualMemberDetailsPanel.add(emailLabel);
+        IndividualMemberDetailsPanel.add(logButton);
+
+        IndividualMemberDetailsPanel.revalidate();
+        IndividualMemberDetailsPanel.repaint();
     }
 
     private JPanel IndividualMemberLogPanel;
@@ -1147,7 +1548,7 @@ public class GUI {
         JButton backButton = new JButton("Back");
         backButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                cardLayout.show(mainPanel, "Admin Member Result");
+                cardLayout.show(mainPanel, "Admin Member Details");
             }
         });
         bottomPanel.add(backButton);
@@ -1182,13 +1583,170 @@ public class GUI {
         IndividualMemberLogPanel.repaint();
     }
 
-    public static void main(String[] args) {
-        JFrame frame = new JFrame("Library System");
-        GUI app = new GUI();
-        Component contents = app.createComponents();
-        frame.getContentPane().add(contents, BorderLayout.CENTER);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(600, 400);
-        frame.setVisible(true);
+    private JPanel createAdminAddMemberPanel() {
+        JPanel outerPanel = new JPanel();
+        outerPanel.setLayout(new BorderLayout());
+
+        JPanel contentPanel = new JPanel();
+        contentPanel.setLayout(new BorderLayout());
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+
+        JLabel nameLabel = new JLabel("Name:");
+        JTextField newNameField = new JTextField(20);
+        newNameField.setPreferredSize(new Dimension(250,30));
+        JLabel newNameErrorLabel = new JLabel();
+        newNameErrorLabel.setForeground(Color.RED);
+
+        JLabel idLabel = new JLabel("ID:");
+        JTextField newIdField = new JTextField(20);
+        newIdField.setPreferredSize(new Dimension(250,30));
+        JLabel newIdErrorLabel = new JLabel();
+        newIdErrorLabel.setForeground(Color.RED);
+
+        JLabel phoneNumberLabel = new JLabel("Phone Number:");
+        JTextField newPhoneNumberField = new JTextField(20);
+        newPhoneNumberField.setPreferredSize(new Dimension(250,30));
+        JLabel newPhoneNumberErrorLabel = new JLabel();
+        newPhoneNumberErrorLabel.setForeground(Color.RED);
+
+        JLabel emailLabel = new JLabel("Email:");
+        JTextField newEmailField = new JTextField(20);
+        newEmailField.setPreferredSize(new Dimension(250,30));
+        JLabel newEmailErrorLabel = new JLabel();
+        newEmailErrorLabel.setForeground(Color.RED);
+
+        nameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        newNameField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        newNameErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        idLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        newIdField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        newIdErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        phoneNumberLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        newPhoneNumberField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        newPhoneNumberErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        emailLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        newEmailField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        newEmailErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JButton addMemberButton = new JButton("Add");
+        addMemberButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                newNameErrorLabel.setText("");
+                newIdErrorLabel.setText("");
+                newPhoneNumberErrorLabel.setText("");
+                newEmailErrorLabel.setText("");
+                
+                boolean hasError = false;
+
+                String newName = newNameField.getText();
+                if (newName.isEmpty()) {
+                    newNameErrorLabel.setText("Required field.");
+                    hasError = true;
+                }else if (!newName.matches("[A-Z][a-z]+(\\s[A-Z][a-z]+)+")) {
+                    newNameErrorLabel.setText("Incorrect format(ex.Taro Keio)");
+                    hasError = true;
+                }
+
+                String newId = newIdField.getText();
+                if(newId.isEmpty()) {
+                    newIdErrorLabel.setText("Required field.");
+                    hasError = true;
+                } else if (!newId.matches("\\d{9}")) {
+                    newIdErrorLabel.setText("Incorrect format(ex.012345678)");
+                    hasError = true;
+                } else if (library.getMemberFromID(newId) != null) {
+                    newIdErrorLabel.setText("This ID is already used.");
+                    hasError = true;
+                }
+
+                String newPhoneNumber = newPhoneNumberField.getText();
+                String newEmail = newEmailField.getText();
+
+                if (newPhoneNumber.equals("") && newEmail.equals("")) {
+                    newPhoneNumberErrorLabel.setText("Must provide a way to contact.");
+                    newEmailErrorLabel.setText("Must provide a way to contact.");
+                    hasError = true;
+                } else {
+                    if (newPhoneNumber.equals("")) {
+                        newPhoneNumber = null;
+                    } else if (!newPhoneNumber.matches("0\\d{1,4}-\\d{1,4}-\\d{4}")) {
+                        newPhoneNumberErrorLabel.setText("Incorrect format(ex.090-1234-5678)");
+                        hasError = true;
+                    }
+
+                    if (newEmail.equals("")) {
+                        newEmail = null;
+                    } else if (!newEmail.matches("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+")) {
+                        newEmailErrorLabel.setText("Incorrect format(ex.taro@keio.jp)");
+                        hasError = true;
+                    }                   
+                }
+
+                if (hasError) return;
+
+                library.addMember(new Member(newName, newId, newPhoneNumber, newEmail));
+                newNameField.setText("");
+                newNameErrorLabel.setText("");
+                newIdField.setText("");
+                newIdErrorLabel.setText("");
+                newPhoneNumberField.setText("");
+                newPhoneNumberErrorLabel.setText("");
+                newEmailField.setText("");
+                newEmailErrorLabel.setText("");
+                cardLayout.show(mainPanel, "Admin Home");
+            }
+        });
+
+        JButton backButton = new JButton("Back");
+        backButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                newNameField.setText("");
+                newNameErrorLabel.setText("");
+                newIdField.setText("");
+                newIdErrorLabel.setText("");
+                newPhoneNumberField.setText("");
+                newPhoneNumberErrorLabel.setText("");
+                newEmailField.setText("");
+                newEmailErrorLabel.setText("");
+                cardLayout.show(mainPanel, "Admin Home");
+            }
+        });
+
+        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
+        buttonRow.add(backButton);
+        buttonRow.add(addMemberButton);
+
+        panel.add(nameLabel);
+        panel.add(newNameField);
+        panel.add(newNameErrorLabel);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(idLabel);
+        panel.add(newIdField);
+        panel.add(newIdErrorLabel);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(phoneNumberLabel);
+        panel.add(newPhoneNumberField);
+        panel.add(newPhoneNumberErrorLabel);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(emailLabel);
+        panel.add(newEmailField);
+        panel.add(newEmailErrorLabel);
+
+        JPanel centerWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        centerWrapper.add(panel);
+
+        contentPanel.add(centerWrapper, BorderLayout.CENTER);
+        contentPanel.add(buttonRow, BorderLayout.SOUTH);
+
+        JScrollPane scrollPane = new JScrollPane(contentPanel);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+
+        outerPanel.add(scrollPane, BorderLayout.CENTER);
+
+        return outerPanel;
     }
 }
