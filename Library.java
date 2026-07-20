@@ -113,6 +113,20 @@ public class Library {
         return result;
     }
 
+    public List<Log> searchLogs(String id) {
+        List<Log> result = new ArrayList<>();
+        for (Log log : logsByID.getOrDefault(id, new ArrayList<>())) {
+            if (!log.isReturned()) {
+                result.add(log);
+            }
+        }
+        return result;
+    }
+
+    public Book getBookFromISBN(String isbn) {
+        return booksByISBN.get(isbn);
+    }
+
     public void borrowBook(String isbn, String id) {
         Book book = booksByISBN.get(isbn);
         if (!book.isAvailable()) {
