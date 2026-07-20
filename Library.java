@@ -53,7 +53,7 @@ public class Library {
         try(BufferedReader br = new BufferedReader(new FileReader(filename))) {
             String line;
             while((line = br.readLine()) != null) {
-                String[] elements = line.split(",");
+                String[] elements = line.split(",",-1);
                 Member member = new Member(elements[0], elements[1], elements[2], elements[3]);
                 addMember(member);
             }
