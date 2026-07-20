@@ -13,11 +13,13 @@ public class GUI {
     private JPanel mainPanel;
     private Library library;
     private Member currentMember;
+    private String adminPassword;
 
     public GUI() {
         library = new Library();
         library.loadAll();
         currentMember = null;
+        adminPassword = "admin";
     }
 
     public Component createComponents() {
@@ -34,6 +36,13 @@ public class GUI {
         JPanel returnCheckPanel = createReturnCheckPanel();
         JPanel userInfoPanel = createUserInfoPanel();
         JPanel adminLoginPanel = createAdminLoginPanel();
+        JPanel adminHomePanel = createAdminHomePanel();
+        JPanel adminBookPanel = createAdminBookPanel();
+        JPanel adminBookResultPanel = createAdminBookResultPanel();
+        JPanel adminBookLogPanel = createAdminBookLogPanel();
+        JPanel adminMemberPanel = createAdminMemberPanel();
+        JPanel adminMemberResultPanel = createAdminMemberResultPanel();
+        JPanel adminMemberLogPanel = createAdminMemberLogPanel();
         
 
         mainPanel.add(loginHomePanel, "Login Home");
@@ -46,6 +55,14 @@ public class GUI {
         mainPanel.add(returnCheckPanel, "Return Check");
         mainPanel.add(userInfoPanel, "User Info");
         mainPanel.add(adminLoginPanel, "Admin Login");
+        mainPanel.add(adminHomePanel, "Admin Home");
+        mainPanel.add(adminBookPanel, "Admin Book");
+        mainPanel.add(adminBookResultPanel, "Admin Book Result");
+        mainPanel.add(adminBookLogPanel,"Admin Book Log");
+        mainPanel.add(adminMemberPanel, "Admin Member");
+        mainPanel.add(adminMemberResultPanel, "Admin Member Result");
+        mainPanel.add(adminMemberLogPanel,"Admin Member Log");
+
         cardLayout.show(mainPanel, "Login Home");
 
         return mainPanel;
@@ -117,7 +134,7 @@ public class GUI {
                     currentMember = library.tryUserLogin(name, id);
                     nameField.setText("");
                     idField.setText("");
-                    errorLabel.setText(" ");
+                    errorLabel.setText("");
                     cardLayout.show(mainPanel, "User Home");
                 }
                 catch (IllegalArgumentException ex) {
@@ -192,7 +209,7 @@ public class GUI {
 
         goUserReturnButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                List<Log> myLogs = library.searchLogs(currentMember.getID());
+                List<Log> myLogs = library.searchLogsFromID(currentMember.getID());
                 updateUserReturnPanel(myLogs);
                 cardLayout.show(mainPanel, "User Return");
             }
@@ -207,7 +224,7 @@ public class GUI {
 
         logOutButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                cardLayout.show(mainPanel, "User Login");
+                cardLayout.show(mainPanel, "Login Home");
             }
         });
 
@@ -736,8 +753,433 @@ public class GUI {
 
     private JPanel createAdminLoginPanel() {
         JPanel panel = new JPanel();
-        panel.add(new JLabel("AdminLogin (not implemented yet)"));
+        panel.setLayout(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+
+        JPanel formPanel = new JPanel();
+        formPanel.setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.anchor = GridBagConstraints.WEST;
+
+        JLabel passwordLabel = new JLabel("Password:");
+        JTextField passwordField = new JTextField(20);
+        passwordField.setPreferredSize(new Dimension(400, 35));
+
+        JButton loginButton = new JButton("Login");
+        JLabel errorLabel = new JLabel(" ");
+        errorLabel.setForeground(Color.RED);
+
+        loginButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String password = passwordField.getText();
+                if (password.equals(adminPassword)) {
+                    passwordField.setText("");
+                    errorLabel.setText("");
+                    cardLayout.show(mainPanel, "Admin Home");
+                }
+                else {
+                    passwordField.setText("");
+                    errorLabel.setText("wrong password");
+                }
+            }
+        });
+
+        gbc.gridy = 0; formPanel.add(passwordLabel, gbc);
+        gbc.gridy = 1; formPanel.add(passwordField, gbc);
+
+        gbc.gridy = 2;
+        gbc.anchor = GridBagConstraints.CENTER;
+        formPanel.add(loginButton, gbc);
+
+        gbc.gridy = 3;
+        gbc.anchor = GridBagConstraints.WEST;
+        formPanel.add(errorLabel, gbc);
+
+        JPanel centerWrapper = new JPanel(new GridBagLayout());
+        centerWrapper.add(formPanel);
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton backButton = new JButton("Back");
+        backButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                passwordField.setText("");
+                errorLabel.setText(" ");
+                cardLayout.show(mainPanel, "Login Home");
+            }
+        });
+        bottomPanel.add(backButton);
+
+        panel.add(centerWrapper, BorderLayout.CENTER);
+        panel.add(bottomPanel, BorderLayout.SOUTH);
+
         return panel;
+    }
+
+    private JPanel createAdminHomePanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+
+        JButton goAdminBookButton = new JButton("Books");
+        JButton goAdminMemberButton = new JButton("Members");
+        JButton logOutButton = new JButton("Log Out");
+
+        Dimension buttonSize = new Dimension(200, 60);
+        goAdminBookButton.setMaximumSize(buttonSize);
+        goAdminMemberButton.setMaximumSize(buttonSize);
+        logOutButton.setMaximumSize(buttonSize);
+
+        goAdminBookButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        goAdminMemberButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        logOutButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
+        goAdminBookButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cardLayout.show(mainPanel, "Admin Book");
+            }
+        });
+
+        goAdminMemberButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cardLayout.show(mainPanel, "Admin Member");
+            }
+        });
+
+        logOutButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cardLayout.show(mainPanel, "Login Home");
+            }
+        });
+
+        panel.add(goAdminBookButton);
+        panel.add(Box.createVerticalStrut(20));
+        panel.add(goAdminMemberButton);
+        panel.add(Box.createVerticalStrut(20));
+        panel.add(logOutButton);
+        
+        return panel;
+    }
+
+    private JPanel createAdminBookPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+
+        JPanel formPanel = new JPanel();
+        formPanel.setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.anchor = GridBagConstraints.CENTER;
+
+        JLabel searchLabel = new JLabel("Title or ISBN");
+
+        JTextField searchField = new JTextField(20);
+        searchField.setPreferredSize(new Dimension(350, 35));
+
+        JButton searchButton = new JButton("🔍");
+        searchButton.setPreferredSize(new Dimension(50,35));
+
+        searchButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String keyword = searchField.getText();
+                searchField.setText("");
+                List<Book> searchResult = library.searchBooks(keyword);
+                updateAdminBookResultPanel(searchResult);
+                cardLayout.show(mainPanel, "Admin Book Result");
+            }
+        });
+
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+        formPanel.add(searchLabel, gbc);
+
+        gbc.gridwidth = 1;
+        gbc.gridx = 0; gbc.gridy = 1;
+        formPanel.add(searchField, gbc);
+
+        gbc.gridx = 1; gbc.gridy = 1;
+        formPanel.add(searchButton, gbc);
+
+        JPanel centerWrapper = new JPanel(new GridBagLayout());
+        centerWrapper.add(formPanel);
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton backButton = new JButton("Back");
+        backButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                searchField.setText("");
+                cardLayout.show(mainPanel, "Admin Home");
+            }
+        });
+        bottomPanel.add(backButton);
+
+        panel.add(centerWrapper, BorderLayout.CENTER);
+        panel.add(bottomPanel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    private JPanel adminBookResultListPanel;
+
+    private JPanel createAdminBookResultPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        adminBookResultListPanel = new JPanel();
+        adminBookResultListPanel.setLayout(new BoxLayout(adminBookResultListPanel, BoxLayout.Y_AXIS));
+
+        JScrollPane scrollPane = new JScrollPane(adminBookResultListPanel);
+        scrollPane.setPreferredSize(new Dimension(400,250));
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton backButton = new JButton("Back");
+        backButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cardLayout.show(mainPanel, "Admin Book");
+            }
+        });
+        bottomPanel.add(backButton);
+
+        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(bottomPanel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    private void updateAdminBookResultPanel(List<Book> searchResults) {
+        adminBookResultListPanel.removeAll();
+
+        if (searchResults == null) {
+            adminBookResultListPanel.add(new JLabel("No books found."));
+        } else {
+            for (Book book : searchResults) {
+                JButton bookButton = new JButton(book.getTitle());
+                bookButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+                bookButton.addActionListener(new ActionListener() {
+                    public void actionPerformed(ActionEvent e) {
+                        List<Log> logs = library.searchLogsFromISBN(book.getISBN());
+                        updateAdminBookLogPanel(logs);
+                        cardLayout.show(mainPanel, "Admin Book Log");
+                    }
+                });
+                adminBookResultListPanel.add(bookButton);
+            }
+        }
+
+        adminBookResultListPanel.revalidate();
+        adminBookResultListPanel.repaint();
+    }
+
+    private JPanel IndividualBookLogPanel;
+
+    private JPanel createAdminBookLogPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        IndividualBookLogPanel = new JPanel();
+        IndividualBookLogPanel.setLayout(new BoxLayout(IndividualBookLogPanel, BoxLayout.Y_AXIS));
+
+        JScrollPane scrollPane = new JScrollPane(IndividualBookLogPanel);
+        scrollPane.setPreferredSize(new Dimension(400,250));
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton backButton = new JButton("Back");
+        backButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cardLayout.show(mainPanel, "Admin Book Result");
+            }
+        });
+        bottomPanel.add(backButton);
+
+        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(bottomPanel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    private void updateAdminBookLogPanel(List<Log> searchResults) {
+        IndividualBookLogPanel.removeAll();
+
+        if (searchResults.isEmpty()) {
+            IndividualBookLogPanel.add(new JLabel("No logs found."));
+        } else {
+            IndividualBookLogPanel.add(new JLabel("Name, ID, Date Borrowed, Date Returned"));
+            IndividualBookLogPanel.add(Box.createVerticalStrut(20));
+
+            searchResults.sort(Comparator.comparing(Log::getDateBorrow));
+            for (Log log : searchResults) {
+                Member member = library.getMemberFromID(log.getID());
+                JLabel logLabel = new JLabel(member.getName() + ", " + member.getID() + ", " + log.getDateBorrow() + ", " + (log.getDateReturn() != null ? log.getDateReturn() : "-"));
+                if (log.isOverdue()) {
+                    logLabel.setForeground(Color.RED);
+                }
+                IndividualBookLogPanel.add(logLabel);
+            }
+        }
+
+        IndividualBookLogPanel.revalidate();
+        IndividualBookLogPanel.repaint();
+    }
+
+    private JPanel createAdminMemberPanel() {
+         JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+
+        JPanel formPanel = new JPanel();
+        formPanel.setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.anchor = GridBagConstraints.CENTER;
+
+        JLabel searchLabel = new JLabel("Name or ID");
+
+        JTextField searchField = new JTextField(20);
+        searchField.setPreferredSize(new Dimension(350, 35));
+
+        JButton searchButton = new JButton("🔍");
+        searchButton.setPreferredSize(new Dimension(50,35));
+
+        searchButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String keyword = searchField.getText();
+                searchField.setText("");
+                List<Member> searchResult = library.searchMembers(keyword);
+                updateAdminMemberResultPanel(searchResult);
+                cardLayout.show(mainPanel, "Admin Member Result");
+            }
+        });
+
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+        formPanel.add(searchLabel, gbc);
+
+        gbc.gridwidth = 1;
+        gbc.gridx = 0; gbc.gridy = 1;
+        formPanel.add(searchField, gbc);
+
+        gbc.gridx = 1; gbc.gridy = 1;
+        formPanel.add(searchButton, gbc);
+
+        JPanel centerWrapper = new JPanel(new GridBagLayout());
+        centerWrapper.add(formPanel);
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton backButton = new JButton("Back");
+        backButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                searchField.setText("");
+                cardLayout.show(mainPanel, "Admin Home");
+            }
+        });
+        bottomPanel.add(backButton);
+
+        panel.add(centerWrapper, BorderLayout.CENTER);
+        panel.add(bottomPanel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    private JPanel adminMemberResultListPanel;
+
+    private JPanel createAdminMemberResultPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        adminMemberResultListPanel = new JPanel();
+        adminMemberResultListPanel.setLayout(new BoxLayout(adminMemberResultListPanel, BoxLayout.Y_AXIS));
+
+        JScrollPane scrollPane = new JScrollPane(adminMemberResultListPanel);
+        scrollPane.setPreferredSize(new Dimension(400,250));
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton backButton = new JButton("Back");
+        backButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cardLayout.show(mainPanel, "Admin Member");
+            }
+        });
+        bottomPanel.add(backButton);
+
+        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(bottomPanel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    private void updateAdminMemberResultPanel(List<Member> searchResults) {
+        adminMemberResultListPanel.removeAll();
+
+        if (searchResults == null) {
+            adminMemberResultListPanel.add(new JLabel("No books found."));
+        } else {
+            for (Member member : searchResults) {
+                JButton memberButton = new JButton(member.getName());
+                memberButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+                memberButton.addActionListener(new ActionListener() {
+                    public void actionPerformed(ActionEvent e) {
+                        List<Log> logs = library.searchLogsFromID(member.getID());
+                        updateAdminMemberLogPanel(logs);
+                        cardLayout.show(mainPanel, "Admin Member Log");
+                    }
+                });
+                adminMemberResultListPanel.add(memberButton);
+            }
+        }
+
+        adminMemberResultListPanel.revalidate();
+        adminMemberResultListPanel.repaint();
+    }
+
+    private JPanel IndividualMemberLogPanel;
+
+    private JPanel createAdminMemberLogPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        IndividualMemberLogPanel = new JPanel();
+        IndividualMemberLogPanel.setLayout(new BoxLayout(IndividualMemberLogPanel, BoxLayout.Y_AXIS));
+
+        JScrollPane scrollPane = new JScrollPane(IndividualMemberLogPanel);
+        scrollPane.setPreferredSize(new Dimension(400,250));
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton backButton = new JButton("Back");
+        backButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cardLayout.show(mainPanel, "Admin Member Result");
+            }
+        });
+        bottomPanel.add(backButton);
+
+        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(bottomPanel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    private void updateAdminMemberLogPanel(List<Log> searchResults) {
+        IndividualMemberLogPanel.removeAll();
+
+        if (searchResults.isEmpty()) {
+            IndividualMemberLogPanel.add(new JLabel("No logs found."));
+        } else {
+            IndividualMemberLogPanel.add(new JLabel("Book, ISBN, Date Borrowed, Date Returned"));
+            IndividualMemberLogPanel.add(Box.createVerticalStrut(20));
+
+            searchResults.sort(Comparator.comparing(Log::getDateBorrow));
+            for (Log log : searchResults) {
+                Book book = library.getBookFromISBN(log.getISBN());
+                JLabel logLabel = new JLabel(book.getTitle() + ", " + book.getISBN() + ", " + log.getDateBorrow() + ", " + (log.getDateReturn() != null ? log.getDateReturn() : "-"));
+                if (log.isOverdue()) {
+                    logLabel.setForeground(Color.RED);
+                }
+                IndividualMemberLogPanel.add(logLabel);
+            }
+        }
+
+        IndividualMemberLogPanel.revalidate();
+        IndividualMemberLogPanel.repaint();
     }
 
     public static void main(String[] args) {

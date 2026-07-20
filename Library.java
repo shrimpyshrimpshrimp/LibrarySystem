@@ -113,7 +113,7 @@ public class Library {
         return result;
     }
 
-    public List<Log> searchLogs(String id) {
+    public List<Log> searchLogsFromID(String id) {
         List<Log> result = new ArrayList<>();
         for (Log log : logsByID.getOrDefault(id, new ArrayList<>())) {
             if (!log.isReturned()) {
@@ -176,6 +176,38 @@ public class Library {
         }
 
         return member;
+    }
+
+    public Member getMemberFromID(String id) {
+        return membersByID.get(id);
+    }
+
+    public List<Log> searchLogsFromISBN(String isbn) {
+        List<Log> result = new ArrayList<>();
+        for (Log log : logsByISBN.getOrDefault(isbn, new ArrayList<>())) {
+            if (!log.isReturned()) {
+                result.add(log);
+            }
+        }
+        return result;
+    }
+
+    public List<Member> searchMembers(String keyword) {
+        if (keyword.length() == 9 && keyword.matches("[0-9]+")) {
+            Member member = membersByID.get(keyword);
+            if (member == null) {
+                return new ArrayList<>();
+            }
+            return List.of(member);
+        }
+
+        List<Member> result = new ArrayList<>();
+        for (Member member : membersByID.values()) {
+            if (member.getName().contains(keyword)) {
+                result.add(member);
+            }
+        }
+        return result;
     }
 
 }
