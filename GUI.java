@@ -1456,7 +1456,7 @@ public class GUI {
         adminMemberResultListPanel.repaint();
     }
 
-        private JPanel IndividualMemberDetailsPanel;
+    private JPanel IndividualMemberDetailsPanel;
 
     private JPanel createAdminMemberDetailsPanel() {
         JPanel panel = new JPanel();
@@ -1748,5 +1748,9 @@ public class GUI {
         outerPanel.add(scrollPane, BorderLayout.CENTER);
 
         return outerPanel;
+    }
+
+    public Library getLibrary() {
+        return library;
     }
 }

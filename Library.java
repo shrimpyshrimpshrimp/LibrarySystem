@@ -210,4 +210,73 @@ public class Library {
         return result;
     }
 
+    private void saveBooksToFile(String filename) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(filename))) {
+            for (Book book : booksByISBN.values()) {
+                pw.println(
+                    book.getTitle() + "," +
+                    book.getAuthor() + "," +
+                    book.getPublisher() + "," +
+                    book.getPublicationDate() + "," +
+                    book.getISBN() + "," +
+                    book.getCategory() + "," +
+                    book.getQuantity() + "," +
+                    book.getAvailableQuantity()
+                );
+            }
+        } catch (IOException e) {
+            System.out.println("Failed to save books: " + e.getMessage());
+        }
+    }
+
+    private void saveMembersToFile(String filename) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(filename))) {
+
+            for (Member member : membersByID.values()) {
+
+                String phone =
+                    member.getPhoneNumber() == null ? "" : member.getPhoneNumber();
+
+                String email =
+                    member.getEmail() == null ? "" : member.getEmail();
+
+                pw.println(
+                    member.getName() + "," +
+                    member.getID() + "," +
+                    phone + "," +
+                    email
+                );
+            }
+
+        } catch (IOException e) {
+            System.out.println("Failed to save members: " + e.getMessage());
+        }
+    }
+
+    private void saveLogsToFile(String filename) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(filename))) {
+
+            for (Log log : logs) {
+
+                String returnDate =
+                    log.getDateReturn() == null ? "" : log.getDateReturn().toString();
+
+                pw.println(
+                    log.getID() + "," +
+                    log.getISBN() + "," +
+                    log.getDateBorrow() + "," +
+                    returnDate
+                );
+            }
+
+        } catch (IOException e) {
+            System.out.println("Failed to save logs: " + e.getMessage());
+        }
+    }
+
+    public void saveAll() {
+        saveBooksToFile("data/book.csv");
+        saveMembersToFile("data/member.csv");
+        saveLogsToFile("data/log.csv");
+    }
 }

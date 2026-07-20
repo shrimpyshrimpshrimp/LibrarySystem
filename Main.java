@@ -15,7 +15,17 @@ public class Main {
         GUI app = new GUI();
         Component contents = app.createComponents();
         frame.getContentPane().add(contents, BorderLayout.CENTER);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        frame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+
+                app.getLibrary().saveAll();
+
+                frame.dispose();
+                System.exit(0);
+            }
+        });
         frame.setSize(600, 400);
         frame.setVisible(true);
     }
